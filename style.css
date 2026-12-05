@@ -28,6 +28,8 @@ button { font: inherit; color: inherit; text-transform: inherit; }
   background: #000; }
 #intro.gone { opacity: 0; pointer-events: none; }
 #intro h1 { font-size: var(--fs-display); font-weight: 250; letter-spacing: -0.03em; }
+#intro .source { position: absolute; bottom: 24px; left: 0; right: 0; color: var(--dim); text-decoration: none; transition: color .2s; }
+#intro .source:hover, #intro .source:focus-visible { color: var(--ink); outline: none; }
 .choices { display: flex; gap: 48px; flex-wrap: wrap; justify-content: center; }
 .choices button { position: relative; padding: 2px 2px 6px; line-height: 1.2; border: 0; background: none; cursor: pointer;
   color: var(--dim); letter-spacing: .06em; transition: color .25s ease; }
