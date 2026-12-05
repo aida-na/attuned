@@ -1,0 +1,5 @@
+# Leave out packages that live playback never uses but some package registries don't carry.
+# (Training-checkpoint libraries pulled in by flax / recurrentgemma.) A placeholder in stubs/
+# satisfies their one import at load time.
+orbax-checkpoint ; sys_platform == "never"
+tensorstore ; sys_platform == "never"

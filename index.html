@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>attuned</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="gl"></canvas>
+  <video id="cam" playsinline muted></video>
+
+  <div id="ui" class="off">
+    <!-- what it senses -->
+    <div id="sense" class="glass">
+      <canvas id="camview" width="176" height="132"></canvas>
+      <dl>
+        <dt>face</dt><dd id="expr">—</dd>
+        <dt>voice</dt><dd id="voiceLabel">—</dd>
+      </dl>
+    </div>
+
+    <!-- the raw signals, for explaining how it works (press D) -->
+    <div id="detail" class="glass off">
+      <div id="bars"></div>
+      <div class="map">
+        <canvas id="moodmap" width="132" height="132"></canvas>
+        <span class="ax top">energetic</span><span class="ax bottom">calm</span>
+        <span class="ax left">sad</span><span class="ax right">happy</span>
+      </div>
+    </div>
+
+    <!-- caption: what just changed and why -->
+    <div id="caption" class="off"><div id="capTitle"></div><div id="capDetail"></div></div>
+
+    <!-- controls (fade out when the mouse is still) -->
+    <div id="dock" class="glass">
+      <!-- music demo -->
+      <div class="group music-only" id="styles"></div>
+      <!-- not shown; main.js still writes "AI band" / "built-in synth" here -->
+      <span class="meta music-only" id="modeLabel" hidden></span>
+      <!-- painting demo -->
+      <div class="group paint-only" id="scenes"></div>
+      <div class="sep"></div>
+      <!-- how quickly the mood follows your face ([ and ] keys) -->
+      <label class="pace" title="how quickly the mood follows your face">slow<input id="pace" type="range" min="0" max="1" step="0.01" value="0.7">fast</label>
+      <div class="sep"></div>
+      <div class="group" id="tools"></div>
+    </div>
+  </div>
+
+  <div id="intro">
+    <h1>attuned</h1>
+    <div class="choices">
+      <button id="startMusic">audio</button>
+      <button id="startPaint">visuals</button>
+    </div>
+    <!-- not shown; main.js still writes the AI band's status here -->
+    <p id="bandStatus" hidden>♪ Looking for the AI band…</p>
+    <p class="status" id="status"></p>
+  </div>
+
+  <!-- three.js is bundled in vendor/ so the painting demo works offline -->
+  <script type="importmap">
+    { "imports": { "three": "./vendor/three/three.module.min.js", "three/addons/": "./vendor/three/addons/" } }
+  </script>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

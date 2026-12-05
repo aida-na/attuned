@@ -1,0 +1,11 @@
+{
+  "name": "attuned",
+  "version": "0.1.0",
+  "description": "Music and visuals that respond to your face and voice, in the browser.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "npx --yes serve -l 5173 ."
+  },
+  "license": "MIT"
+}

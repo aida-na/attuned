@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How it was built · attuned</title>
+  <!-- Opens on its own, or inside the demo as an overlay (press I anywhere, Esc to close). -->
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --ink: #f1ecf7; --dim: #f1ecf780; --faint: #f1ecf726; --hair: #ffffff1a;
+      /* the same two type sizes as the demo */
+      --fs-display: clamp(36px, 5.6vw, 80px);
+      --fs-text: 15px;
+      /* the shared mood palette (key colors from js/palette.js) */
+      --neutral: #894d7f; --smile: #cf8c59; --sad: #3e5079; --angry: #962c2f; --surprise: #a572ca;
+    }
+    html { background: #000; color: var(--ink); scroll-behavior: smooth; }
+    body { font: var(--fs-text)/1.65 ui-sans-serif, -apple-system, "SF Pro Text", "Helvetica Neue", sans-serif;
+      text-transform: lowercase; padding: 12vh 24px 16vh; -webkit-font-smoothing: antialiased; }
+    main { max-width: 720px; margin: 0 auto; }
+    h1 { font-size: var(--fs-display); font-weight: 250; letter-spacing: -0.03em; line-height: 1.05; margin-bottom: 20px; }
+    h2 { font-size: var(--fs-text); font-weight: 400; color: var(--dim); letter-spacing: .08em;
+      margin: 72px 0 18px; padding-top: 18px; border-top: 1px solid var(--hair); }
+    p { margin-bottom: 14px; color: #f1ecf7d9; }
+    p.lede { color: var(--dim); }
+    b { font-weight: 500; color: var(--ink); }
+    em { font-style: normal; color: var(--ink); }
+    a { color: inherit; text-decoration-color: var(--faint); text-underline-offset: 3px; }
+    a:hover { text-decoration-color: var(--ink); }
+    code { font: 14px ui-monospace, "SF Mono", Menlo, monospace; text-transform: none; color: var(--ink);
+      background: #ffffff0d; padding: 1px 6px; border-radius: 5px; }
+    .keep-case { text-transform: none; }
+
+    /* pipeline */
+    .flow { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; align-items: center; gap: 10px; margin: 28px 0 22px; }
+    .col { display: grid; gap: 8px; }
+    .node { border: 1px solid var(--hair); border-radius: 14px; padding: 12px 14px; background: #ffffff06; }
+    .node b { display: block; }
+    .node span { color: var(--dim); }
+    .node.core { border-color: #ffffff33; background: #ffffff0d; }
+    .arrow { color: var(--dim); }
+    @media (max-width: 640px) { .flow { grid-template-columns: 1fr; } .arrow { transform: rotate(90deg); justify-self: center; } }
+
+    /* moods */
+    .moods { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 22px 0; }
+    .mood { border-radius: 14px; padding: 12px; min-height: 92px; display: flex; flex-direction: column; justify-content: space-between; }
+    .mood span { color: #ffffffb3; }
+    @media (max-width: 640px) { .moods { grid-template-columns: repeat(2, 1fr); } }
+
+    /* tables */
+    table { width: 100%; border-collapse: collapse; margin: 18px 0; }
+    th, td { text-align: left; vertical-align: top; padding: 10px 12px 10px 0; border-bottom: 1px solid var(--hair); }
+    th { font-weight: 400; color: var(--dim); }
+    td:first-child { color: var(--dim); white-space: nowrap; }
+    td.n { width: 28px; }
+    tr.new td:first-child { color: var(--ink); }
+
+    ul { list-style: none; margin: 8px 0 14px; }
+    li { padding-left: 18px; position: relative; margin-bottom: 6px; color: #f1ecf7d9; }
+    li::before { content: ""; position: absolute; left: 2px; top: .7em; width: 6px; height: 1px; background: var(--dim); }
+
+    .close { position: fixed; top: 18px; right: 18px; width: 36px; height: 36px; border-radius: 18px; border: 0;
+      background: transparent; color: var(--dim); cursor: pointer; display: none; place-items: center; transition: color .2s, background .2s; }
+    .close:hover { color: var(--ink); background: #ffffff0d; }
+    .close svg { width: 14px; height: 14px; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
+    body.embedded .close { display: grid; }
+  </style>
+</head>
+<body>
+  <button class="close" aria-label="close (esc)" title="close (esc)"><svg viewBox="0 0 16 16"><path d="M3 3l10 10M13 3L3 13"/></svg></button>
+  <main>
+    <h1>how it was built</h1>
+    <p class="lede"><b>attuned</b> is a small open-source browser tool that watches your face and listens to your voice,
+      and turns what it senses into music or into a living picture. It runs entirely on one laptop: nothing is recorded or sent anywhere.</p>
+    <p>There are two demos. In <b>audio</b>, your expression steers a live AI band, and the screen is just soft color.
+      In <b>visuals</b>, your expression steers an illustrated natural world: sea, sky, aurora, space. They're separate on purpose:
+      both want the same GPU, and they don't share it well.</p>
+    <p>The honest limit: <b>it sees muscles, not feelings.</b> It can tell you're smiling. It can't tell if you're happy.</p>
+
+    <h2>how it works</h2>
+    <div class="flow">
+      <div class="col">
+        <div class="node"><b>face</b><span>52 muscle scores per frame</span></div>
+        <div class="node"><b>voice</b><span>loudness and pitch</span></div>
+      </div>
+      <div class="arrow">→</div>
+      <div class="node core"><b>mood engine</b><span>learns your neutral face, matches muscle recipes to five moods</span></div>
+      <div class="arrow">→</div>
+      <div class="col">
+        <div class="node"><b>audio</b><span>re-weights the prompt the AI band follows</span></div>
+        <div class="node"><b>visuals</b><span>moves the sun, the light and the color</span></div>
+      </div>
+    </div>
+    <p>The face model only reports muscle movements. The mood engine first spends three seconds learning your relaxed face,
+      then matches recipes of movements to five moods. Anger, for example, is brows down plus a wrinkled nose and pressed lips;
+      sadness is inner brows up, mouth corners down and the chin pushed up. A slider sets how quickly it follows you,
+      from deliberate to instant. Your voice never changes the mood; it only makes the light glow.</p>
+
+    <div class="moods">
+      <div class="mood" style="background: var(--neutral)"><b>neutral</b><span>mauve</span></div>
+      <div class="mood" style="background: var(--smile)"><b>smile</b><span>warm apricot</span></div>
+      <div class="mood" style="background: var(--sad)"><b>sad</b><span>dusky blue</span></div>
+      <div class="mood" style="background: var(--angry)"><b>angry</b><span>ember red</span></div>
+      <div class="mood" style="background: var(--surprise)"><b>surprise</b><span>lavender</span></div>
+    </div>
+    <p>Both demos share one palette, so a mood looks the same whether you're hearing it or seeing it.</p>
+
+    <h2>what was used</h2>
+    <p>Everything is open source and runs locally on an Apple Silicon Mac.</p>
+    <table>
+      <tr><th>part</th><th>what it is</th><th>why this one</th></tr>
+      <tr><td>face</td><td><a href="https://ai.google.dev/edge/mediapipe/solutions/vision/face_landmarker" target="_blank" rel="noopener">MediaPipe Face Landmarker</a> (Google)</td>
+        <td>runs in the browser; 52 “blendshape” scores per frame. Muscle movements, not emotions</td></tr>
+      <tr><td>voice</td><td>Web Audio API</td><td>loudness and pitch from the mic, no model needed</td></tr>
+      <tr><td>mood</td><td>our own code, <code>js/mood.js</code></td><td>calibrates to your face, five states with hysteresis so it doesn't flicker, adjustable pace</td></tr>
+      <tr><td>ai music</td><td><a href="https://github.com/magenta/magenta-realtime" target="_blank" rel="noopener">Magenta RealTime 2</a> (Google, open weights)</td>
+        <td>a live music model that runs on a MacBook, steered by text prompts through a small Python bridge</td></tr>
+      <tr><td>fallback music</td><td>Web Audio synth, <code>js/music.js</code></td><td>plays when the AI band isn't running; every instrument generated in code</td></tr>
+      <tr><td>visuals</td><td><a href="https://threejs.org" target="_blank" rel="noopener">three.js</a> Water and Sky, plus our shaders</td>
+        <td>a physically based ocean and sky, then an illustration filter: flattened shading and thin, soft outlines</td></tr>
+      <tr><td>audio-demo screen</td><td>a tiny canvas, scaled and blurred</td><td>just color, so the GPU goes to the music model</td></tr>
+    </table>
+    <p>We also looked at a dedicated emotion classifier, but kept the muscle-based approach: it's more honest, and easier to explain.</p>
+
+    <h2>how it was tuned</h2>
+    <p>The big lesson: an emotion demo has to feel like an instrument. Every change came from trying it on my own face
+      and finding it unclear, slow or wrong.</p>
+    <table>
+      <tr><th>#</th><th>what changed</th><th>why</th></tr>
+      <tr><td class="n">1</td><td>webcam and mic, a synth band, particle visuals</td><td>prove the loop works end to end</td></tr>
+      <tr><td class="n">2</td><td>recognizable music styles instead of a generic synth</td><td>a known vibe reads better than “music”</td></tr>
+      <tr><td class="n">3</td><td>visuals moved to GPU shaders</td><td>canvas particles looked low quality</td></tr>
+      <tr><td class="n">4</td><td>clear mood states, instant reactions, on-screen captions</td><td>slow, subtle changes didn't connect to your face</td></tr>
+      <tr><td class="n">5</td><td>painted nature scenes on three.js</td><td>wanted it to feel like nature, not a screensaver</td></tr>
+      <tr><td class="n">6</td><td>three-second neutral-face calibration</td><td>my relaxed face read as frustrated; every resting face is different</td></tr>
+      <tr><td class="n">7</td><td>Magenta RealTime 2 as the AI band, locally</td><td>the synth sounded cheap</td></tr>
+      <tr><td class="n">8</td><td>model setup: MLX pinned to 0.31.1, only packages 2+ weeks old</td><td>newer MLX can't read the model; the company registry blocks brand-new releases</td></tr>
+      <tr><td class="n">9</td><td>moved to an M5 Pro; prompts encoded only when the mood changes</td><td>the M3 ran at 0.64× real time; the M5 Pro manages about 1.5×</td></tr>
+      <tr><td class="n">10</td><td>“frown” split into sad and angry; a tone shaper (muffled for sad, gritty for angry)</td><td>anger wasn't detected, and changes were too small</td></tr>
+      <tr><td class="n">11</td><td>two separate demos; the AI band rests when no one is listening</td><td>music and visuals fight over one GPU</td></tr>
+      <tr class="new"><td class="n">12</td><td>illustration style: muted shading, thin soft outlines</td><td>a cleaner, stylized look instead of oil paint</td></tr>
+      <tr class="new"><td class="n">13</td><td>stronger mood colors, one shared palette for both demos</td><td>the colors barely changed with the mood</td></tr>
+      <tr class="new"><td class="n">14</td><td>two styles, Brian Eno and Khruangbin; prompts phrased positively</td><td>fewer, more distinct bands; the model hears “no drums” as “drums”</td></tr>
+      <tr class="new"><td class="n">15</td><td>softer percussion, no sound effect on mood change</td><td>the beats were too strong and the cues too busy</td></tr>
+      <tr class="new"><td class="n">16</td><td>a pace slider and a pause button</td><td>control over how fast it follows you, and a way to stop and talk</td></tr>
+      <tr class="new"><td class="n">17</td><td>sad reads the chin, and mood weighs as much as style</td><td>sad was almost impossible to reach; the music barely moved</td></tr>
+      <tr class="new"><td class="n">18</td><td>a quiet, dark interface: lowercase, two type sizes, icon buttons</td><td>the art should be the loudest thing on screen</td></tr>
+    </table>
+
+    <h2>running it</h2>
+    <p><code>bash start.sh</code> serves the page at <code>localhost:5173</code>, starts the AI band and opens the browser.
+      First-time setup is <code>bash server/setup.sh</code> (installs packages and downloads the model, several GB).</p>
+    <ul>
+      <li><b>after choosing a demo:</b> hold a relaxed face for three seconds while it calibrates.</li>
+      <li><b>everywhere:</b> <code>space</code> pause · <code>[</code> <code>]</code> slower / faster · <code>C</code> recalibrate · <code>D</code> signals · <code>H</code> hide everything · <code>F</code> fullscreen · <code>I</code> this page</li>
+      <li><b>audio:</b> <code>Q</code> Brian Eno · <code>W</code> Khruangbin · <code>M</code> mute</li>
+      <li><b>visuals:</b> <code>1</code>–<code>4</code> sea / sky / aurora / space · <code>P</code> illustrated or realistic</li>
+      <li><b>switching demos:</b> reload the page and pick the other one, and close other demo tabs: they slow the AI band down.</li>
+      <li><b>tuning live:</b> edit <code>server/prompts.json</code> while it plays; changes land within seconds.</li>
+    </ul>
+  </main>
+  <script>
+    // inside the demo this page is an overlay: show a close button, and let Esc / I close it
+    const embedded = window.parent !== window;
+    if (embedded) document.body.classList.add("embedded");
+    const close = () => window.parent.postMessage("how:close", "*");
+    document.querySelector(".close").addEventListener("click", close);
+    addEventListener("keydown", (e) => {
+      if (embedded && (e.key === "Escape" || e.key.toLowerCase() === "i")) close();
+    });
+  </script>
+</body>
+</html>

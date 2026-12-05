@@ -1,0 +1,13 @@
+{
+  "_how_to_use": "Edit and save while the band is playing: changes are picked up within a couple of seconds. A style is the band; a mood is how the band feels. The page switches styles with Q/W/E (eno, khruangbin). Describe what you want to hear: the model reads the words as a mood, so 'no drums' can bring drums in.",
+  "styles": {
+    "eno": "Ambient music for airports, slow evolving warm synth pads, sparse gentle piano notes drifting in long tape loops, soft reverb tails, beatless and floating, calm, spacious, generative and meditative",
+    "khruangbin": "Psychedelic Thai funk instrumental with clean reverb-drenched surf electric guitar melodies, a groovy melodic bass line leading the song, quiet minimal percussion far back in the mix, Thai and Middle Eastern scales, warm vintage 1970s sound, hypnotic"
+  },
+  "moods": {
+    "smile": "upbeat, joyful, bright major key, lively, playful and bouncy, warm and sunny, uplifting",
+    "sad": "very slow, sorrowful, minor key, sparse, quiet and soft, melancholic, heartbroken, lonely, rainy night",
+    "angry": "tense, dark minor key, distorted, urgent, dissonant, harsh and restless",
+    "surprise": "dreamy, shimmering, rising swells, wonder, ethereal, magical, sparkling"
+  }
+}
